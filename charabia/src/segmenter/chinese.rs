@@ -1,3 +1,4 @@
+use std::io::BufReader;
 use std::sync::LazyLock;
 
 use jieba_rs::Jieba;
@@ -53,14 +54,22 @@ impl Segmenter for ChineseSegmenter {
     fn segment_str<'o>(&self, to_segment: &'o str) -> Box<dyn Iterator<Item = &'o str> + 'o> {
         let segmented: Vec<&str> = JIEBA
             .cut(to_segment, false) // disable Hidden Markov Models.
-            .into_iter()
-            .flat_map(|x| cut_for_search(x))
-            .collect();
+            // .into_iter()
+            // .flat_map(|x| cut_for_search(x))
+            // .collect()
+            ;
         Box::new(segmented.into_iter())
     }
 }
 
-static JIEBA: LazyLock<Jieba> = LazyLock::new(Jieba::new);
+include_flate::flate!(static MY_DICT: str from "dictionaries/txt/jieba/words.txt");
+
+static JIEBA: LazyLock<Jieba> = LazyLock::new(|| {
+    let mut jieba = Jieba::new();
+    let mut default_dict = BufReader::new(MY_DICT.as_bytes());
+    jieba.load_dict(&mut default_dict).unwrap();
+    jieba
+});
 
 #[cfg(test)]
 mod test {

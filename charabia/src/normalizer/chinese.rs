@@ -38,8 +38,7 @@ impl CharNormalizer for ChineseNormalizer {
     }
 
     fn should_normalize(&self, token: &Token) -> bool {
-        token.script == Script::Cj
-            && matches!(token.language, None | Some(Language::Cmn) | Some(Language::Zho))
+        false
     }
 }
 
